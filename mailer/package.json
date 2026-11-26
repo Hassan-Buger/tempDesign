@@ -1,0 +1,14 @@
+{
+  "name": "tempmail-mailer",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1",
+    "mailparser": "^3.7.1",
+    "smtp-server": "^3.13.6"
+  }
+}

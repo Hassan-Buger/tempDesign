@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* Palette: cool mineral paper, spruce ink, one ultramarine accent (postage-blue) */
+@theme {
+  --color-paper: #ECEFEA;
+  --color-slip: #FBFCFA;
+  --color-ink: #14231F;
+  --color-muted: #56635E;
+  --color-rule: #C5CCC6;
+  --color-accent: #2D3FD6;
+  --color-accent-deep: #2233B3;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Dark palette: follows the system setting. Same roles, colours swapped. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #0F1A17;
+    --color-slip: #172620;
+    --color-ink: #E9F2EE;
+    --color-muted: #9AAAA4;
+    --color-rule: #2C3D37;
+    --color-accent: #7F8EFF;
+    --color-accent-deep: #A3AEFF;
+  }
+}
+
+html {
+  background: var(--color-paper);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* One orchestrated moment: the slip slides out on load */
+@keyframes slip {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotate(1.2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* New mail lands with a brief accent tint that answers the arrival */
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    background-color: rgb(45 63 214 / 0.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    background-color: transparent;
+  }
+}
+
+.animate-slip {
+  animation: slip 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-land {
+  animation: land 0.6s ease-out both;
+}
+
+/* The old slip tears away: it drops, twists and fades to reveal the new one */
+@keyframes tear {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  35% {
+    transform: translate(-6px, 8px) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-48px, 220px) rotate(-11deg);
+  }
+}
+
+.animate-tear {
+  animation: tear 0.8s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slip,
+  .animate-land {
+    animation: none;
+  }
+
+  /* No falling copy for people who asked for less motion */
+  .animate-tear {
+    display: none;
+  }
+}

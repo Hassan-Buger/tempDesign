@@ -1,0 +1,51 @@
+# Every service is pinned to linux/arm64 for the Oracle Ampere A1 (aarch64) VPS.
+x-arm: &arm
+  platform: linux/arm64
+  restart: unless-stopped
+
+services:
+  redis:
+    <<: *arm
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-ttl"]
+
+  api:
+    <<: *arm
+    build: ./api
+    environment:
+      REDIS_URL: redis://redis:6379
+      MAIL_DOMAIN: ${MAIL_DOMAIN}
+      ADDRESS_TTL_SECONDS: ${ADDRESS_TTL_SECONDS:-3600}
+    depends_on: [redis]
+
+  mailer:
+    <<: *arm
+    build: ./mailer
+    # Public port 25 -> container port 2525 (the container runs unprivileged)
+    ports:
+      - "25:2525"
+    environment:
+      REDIS_URL: redis://redis:6379
+      MAIL_DOMAIN: ${MAIL_DOMAIN}
+      ADDRESS_TTL_SECONDS: ${ADDRESS_TTL_SECONDS:-3600}
+      MAX_MESSAGE_BYTES: "1048576"
+    depends_on: [redis]
+
+  caddy:
+    <<: *arm
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web/dist:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+
+volumes:
+  caddy_data:
+  caddy_config:
